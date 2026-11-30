@@ -1,22 +1,36 @@
 name: Build IPA
+
 on:
   workflow_dispatch:
+
 jobs:
   build:
-    runs-on: macos-26-intel
+    runs-on: macos-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - name: Build
         run: |
-          xcodebuild -project PinterestClean.xcodeproj -scheme PinterestClean \
-            -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+          xcodebuild \
+            -project iKoda.xcodeproj \
+            -scheme iKoda \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
       - name: Package IPA
         run: |
           mkdir Payload
-          cp -R build/Build/Products/Release-iphoneos/PinterestClean.app Payload/
-          zip -r PinterestClean-unsigned.ipa Payload
+          cp -R build/Build/Products/Release-iphoneos/iKoda.app Payload/
+          cd Payload
+          zip -r ../iKoda-unsigned.ipa .
+          cd ..
+
       - uses: actions/upload-artifact@v4
         with:
-          name: PinterestClean-unsigned
-          path: PinterestClean-unsigned.ipa
+          name: iKoda-unsigned
+          path: iKoda-unsigned.ipa
