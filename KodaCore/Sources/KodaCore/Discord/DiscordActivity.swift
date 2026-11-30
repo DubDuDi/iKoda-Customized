@@ -126,7 +126,7 @@ struct DiscordActivity: Encodable, Equatable, Sendable {
         // Buttons are plain links and can't open Koda, so the label says where the tap goes.
         var buttons: [Button] = []
         if let songURL { buttons.append(Button(label: "Listen on YouTube Music", url: songURL)) }
-        buttons.append(Button(label: "Get Koda", url: Self.releasesURL))
+        buttons.append(Button(label: "Get YouTube Music", url: Self.releasesURL))
         self.buttons = buttons
     }
 
