@@ -4,13 +4,19 @@ import Foundation
 /// the one playing, which loop to take from its HLS ladder, and the one file that loop is.
 /// Everything here is pure, so it is tested against real responses.
 public enum MotionArtworkCatalog {
-    /// The two shapes Apple publishes: the square cover, and the tall one Music shows
-    /// full screen on the Lock Screen.
+    /// The shapes Apple publishes: the square cover, the tall one Music shows
+    /// full screen on the Lock Screen, and the wide 16:9 artist loop.
     public enum Shape: String, Sendable, CaseIterable, Codable, CodingKeyRepresentable {
-        case square, tall
+        case square, tall, wide
 
         /// Width over height.
-        public var aspect: Double { self == .square ? 1 : 3.0 / 4 }
+        public var aspect: Double {
+            switch self {
+            case .square: 1
+            case .tall: 3.0 / 4
+            case .wide: 16.0 / 9
+            }
+        }
     }
 
     /// An album's animated covers, as the catalogue lists them.
