@@ -101,6 +101,11 @@ extension AppleArtist {
 
 // MARK: - Looping video (file-local, since `LoopingVideo` is private elsewhere)
 
+/// Wraps the callback so it can cross into the KVO handler without Swift 6 data-race errors.
+private struct MotionLoopReady: @unchecked Sendable {
+    let call: () -> Void
+}
+
 private final class MotionLoopCoordinator {
     var looper: AVPlayerLooper?
     var player: AVQueuePlayer?
@@ -130,9 +135,9 @@ private struct MotionLoopVideo: UIViewRepresentable {
         context.coordinator.looper = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: file))
         view.playerLayer.player = player
         view.playerLayer.videoGravity = .resizeAspectFill
-        let ready = onReady
+        let ready = MotionLoopReady(call: onReady)
         context.coordinator.observation = view.playerLayer.observe(\.isReadyForDisplay, options: [.initial, .new]) { layer, _ in
-            if layer.isReadyForDisplay { DispatchQueue.main.async { ready() } }
+            if layer.isReadyForDisplay { DispatchQueue.main.async { ready.call() } }
         }
         return view
     }
@@ -163,9 +168,9 @@ private struct MotionLoopVideo: NSViewRepresentable {
         layer.videoGravity = .resizeAspectFill
         layer.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
         view.layer = layer
-        let ready = onReady
+        let ready = MotionLoopReady(call: onReady)
         context.coordinator.observation = layer.observe(\.isReadyForDisplay, options: [.initial, .new]) { layer, _ in
-            if layer.isReadyForDisplay { DispatchQueue.main.async { ready() } }
+            if layer.isReadyForDisplay { DispatchQueue.main.async { ready.call() } }
         }
         return view
     }
