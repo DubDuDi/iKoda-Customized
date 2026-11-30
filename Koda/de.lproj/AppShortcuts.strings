@@ -1,0 +1,51 @@
+/* Deutsche Siri-Phrasen für Koda ("YouTube Music"). Der Schlüssel ist jeweils die englische Phrase aus
+   KodaShortcuts (Koda/Intents/KodaIntents.swift), ${applicationName} der Name der App und ${song},
+   ${album}, ${artist}, ${playlist} der gesprochene Name. Wird dort eine Phrase geändert, ändert sie sich hier mit. */
+
+/* Song abspielen */
+"Play ${song} in ${applicationName}" = "Spiele ${song} in ${applicationName}";
+"Play ${song} on ${applicationName}" = "Spiele ${song} auf ${applicationName}";
+"Play the song ${song} in ${applicationName}" = "Spiele den Song ${song} auf ${applicationName}";
+"Listen to ${song} on ${applicationName}" = "Höre ${song} auf ${applicationName}";
+
+/* Album abspielen */
+"Play the album ${album} in ${applicationName}" = "Spiele das Album ${album} in ${applicationName}";
+"Play the album ${album} on ${applicationName}" = "Spiele das Album ${album} auf ${applicationName}";
+"Play ${album} album in ${applicationName}" = "Starte das Album ${album} auf ${applicationName}";
+
+/* Künstler abspielen */
+"Play music by ${artist} in ${applicationName}" = "Spiele Musik von ${artist} auf ${applicationName}";
+"Play songs by ${artist} on ${applicationName}" = "Spiele Songs von ${artist} auf ${applicationName}";
+"Play the artist ${artist} in ${applicationName}" = "Spiele den Künstler ${artist} auf ${applicationName}";
+"Play ${artist} music on ${applicationName}" = "Spiele ${artist} Musik auf ${applicationName}";
+
+/* Playlist abspielen */
+"Play the playlist ${playlist} in ${applicationName}" = "Spiele die Playlist ${playlist} in ${applicationName}";
+"Play my ${playlist} playlist in ${applicationName}" = "Spiele meine Playlist ${playlist} auf ${applicationName}";
+"Play the playlist ${playlist} on ${applicationName}" = "Starte die Playlist ${playlist} auf ${applicationName}";
+
+/* Lieblingssongs */
+"Play my liked songs in ${applicationName}" = "Spiele meine Lieblingssongs auf ${applicationName}";
+"Shuffle my liked songs in ${applicationName}" = "Mische meine Lieblingssongs auf ${applicationName}";
+"Play my favorites in ${applicationName}" = "Spiele meine Favoriten auf ${applicationName}";
+
+/* Suchen und abspielen */
+"Play music in ${applicationName}" = "Spiele Musik auf ${applicationName}";
+"Play something in ${applicationName}" = "Spiele etwas auf ${applicationName}";
+"Search ${applicationName}" = "Suche in ${applicationName}";
+
+/* Radio */
+"Start a radio in ${applicationName}" = "Starte ein Radio auf ${applicationName}";
+"Play more like this in ${applicationName}" = "Spiele mehr davon auf ${applicationName}";
+
+/* Gefällt mir */
+"Like this song in ${applicationName}" = "Like diesen Song auf ${applicationName}";
+"Love this song in ${applicationName}" = "Markiere diesen Song als Favorit auf ${applicationName}";
+
+/* Als Nächstes / Warteschlange */
+"Play ${song} next in ${applicationName}" = "Spiele ${song} als Nächstes auf ${applicationName}";
+"Add ${song} to the queue in ${applicationName}" = "Füge ${song} zur Warteschlange auf ${applicationName} hinzu";
+
+/* Was läuft gerade */
+"What's playing in ${applicationName}" = "Was läuft gerade auf ${applicationName}";
+"What song is this in ${applicationName}" = "Welcher Song ist das auf ${applicationName}";

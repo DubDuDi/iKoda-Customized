@@ -14,6 +14,14 @@ struct MiniPlayer: View {
 
     private var isInline: Bool { placement == .inline }
 
+    /// Inline the bar is shorter, so both lines are a size smaller; the byline stays.
+    private var titleFont: Font {
+        isInline ? Font.scaled(.footnote).weight(.semibold) : Font.scaled(.subheadline).weight(.semibold)
+    }
+    private var artistFont: Font {
+        isInline ? Font.scaled(.caption2) : Font.scaled(.caption)
+    }
+
     /// How far the song has been dragged sideways; past `skipDistance` it skips.
     @State private var dragX: CGFloat = 0
     @State private var skips = 0
@@ -25,11 +33,13 @@ struct MiniPlayer: View {
                 ArtworkView(artwork: player.current?.artwork, size: isInline ? 28 : 36, cornerRadius: isInline ? 8 : 10)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(player.current?.title ?? "Not Playing")
-                        .font(.scaled(.subheadline).weight(.semibold))
+                        .font(titleFont)
                         .lineLimit(1)
-                    if !isInline, let artist = player.current?.artistLine {
+                    // Always drawn: the system reports `.inline` for a moment while Now Playing
+                    // closes, and hiding the byline there made it pop in seconds later.
+                    if let artist = player.current?.artistLine {
                         Text(artist)
-                            .font(.scaled(.caption))
+                            .font(artistFont)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }

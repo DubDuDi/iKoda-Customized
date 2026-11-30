@@ -15,6 +15,11 @@ struct NowPlayingView: View {
     @State private var panel: Panel = .artwork
     /// How far the big cover is dragged sideways; a swipe flings it away and the next or previous song's cover slides in.
     @State private var coverDrag: CGFloat = 0
+    /// The big cover's width, so the covers beside it sit exactly one cover and a gap away.
+    @State private var coverWidth: CGFloat = 0
+    /// A swipe is finishing; further drags wait for it.
+    @State private var isSettlingSwipe = false
+    private static let coverGap: CGFloat = 28
     @Namespace private var artworkSpace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Room for the cover and the lyrics or queue side by side: a Mac window, an iPad in landscape.
@@ -229,58 +234,125 @@ struct NowPlayingView: View {
     private var floatingArtwork: some View {
         let big = isWide || panel == .artwork
         let radius: CGFloat = big ? 18 : 8
+        // The one-column player lays the previous and next songs' covers beside this one, so a
+        // swipe slides them in like pages. The wide player has room beside the cover for lyrics
+        // or the queue, so there the cover only flies off.
+        let showsNeighbours = big && !isWide
         // The animated cover plays only at full size, as in Music, not in the lyrics and queue header.
-        return MixingCovers(artwork: player.current?.artwork, mixing: player.mixing, cornerRadius: radius,
-                            animated: big && !showsMotionArt ? player.current : nil, isPlaying: player.wantsToPlay)
-            // While the song loads the cover waits a little small, then settles to full size
-            // the moment sound starts. Nothing is drawn over the art itself.
-            .clipShape(.rect(cornerRadius: radius, style: .continuous))
-            .shadow(color: .black.opacity(big ? (isLoadingSong ? 0.2 : 0.35) : 0.25), radius: big ? 30 : 8, y: big ? 18 : 4)
-            // The cover breathes back when paused, like a record lifted off.
-            .scaleEffect(big ? (player.wantsToPlay ? (isLoadingSong ? 0.93 : 1) : 0.84) : 1)
-            .animation(.spring(response: 0.5, dampingFraction: 0.7), value: player.wantsToPlay)
-            // No bounce: sound arriving is not a gesture with momentum behind it.
-            .animation(.smooth(duration: 0.45), value: isLoadingSong)
-            .matchedGeometryEffect(id: "artwork", in: artworkSpace, isSource: false)
-            // The full-screen loop takes the square cover's place.
-            .opacity(showsMotionArt && (isWide || panel == .artwork) ? 0 : 1)
-            .animation(.smooth(duration: 0.6), value: showsMotionArt)
-            .offset(x: big ? coverDrag : 0)
-            .rotationEffect(.degrees(big ? Double(coverDrag / 40) : 0))
-            .onTapGesture { if !big { setPanel(.artwork) } }
-            .gesture(coverSwipe)
-            .accessibilityHidden(true)
+        return ZStack {
+            if showsNeighbours {
+                neighbourCover(previousItem, side: -1, radius: radius)
+                neighbourCover(nextItem, side: 1, radius: radius)
+            }
+            MixingCovers(artwork: player.current?.artwork, mixing: player.mixing, cornerRadius: radius,
+                         animated: big && !showsMotionArt ? player.current : nil, isPlaying: player.wantsToPlay)
+                .clipShape(.rect(cornerRadius: radius, style: .continuous))
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { coverWidth = $0 }
+        }
+        // While the song loads the cover waits a little small, then settles to full size
+        // the moment sound starts. Nothing is drawn over the art itself.
+        .shadow(color: .black.opacity(big ? (isLoadingSong ? 0.2 : 0.35) : 0.25), radius: big ? 30 : 8, y: big ? 18 : 4)
+        // The cover breathes back when paused, like a record lifted off.
+        .scaleEffect(big ? (player.wantsToPlay ? (isLoadingSong ? 0.93 : 1) : 0.84) : 1)
+        .animation(.spring(response: 0.5, dampingFraction: 0.7), value: player.wantsToPlay)
+        // No bounce: sound arriving is not a gesture with momentum behind it.
+        .animation(.smooth(duration: 0.45), value: isLoadingSong)
+        .matchedGeometryEffect(id: "artwork", in: artworkSpace, isSource: false)
+        // The full-screen loop takes the square cover's place.
+        .opacity(showsMotionArt && (isWide || panel == .artwork) ? 0 : 1)
+        .animation(.smooth(duration: 0.6), value: showsMotionArt)
+        .offset(x: big ? coverDrag : 0)
+        .onTapGesture { if !big { setPanel(.artwork) } }
+        .gesture(coverSwipe)
+        .accessibilityHidden(true)
     }
 
-    /// Swipe the cover left for the next song, right for the previous one. The cover follows the
-    /// finger, flies off on release, and the new song's cover slides in from the other side.
+    /// The song before this one in the queue, wrapping under repeat; nil at the start of a queue that doesn't repeat.
+    private var previousItem: QueueItem? {
+        if let item = player.queue.history.last { return item }
+        guard player.repeatMode != .off, player.queue.items.count > 1 else { return nil }
+        return player.queue.items.last
+    }
+
+    /// The song after this one, wrapping under repeat; nil at the end of a queue that doesn't repeat.
+    private var nextItem: QueueItem? {
+        if let item = player.upcoming.first { return item }
+        guard player.repeatMode != .off else { return nil }
+        return player.queue.items.first
+    }
+
+    /// A neighbouring song's cover, parked one cover and a gap to the side. It is always laid out
+    /// (so its picture is loaded before it is needed) but only shows once the cover is pulled
+    /// towards it: a paused cover is drawn smaller, which would otherwise let its neighbours
+    /// peek in at the screen's edges.
+    private func neighbourCover(_ item: QueueItem?, side: CGFloat, radius: CGFloat) -> some View {
+        let pulled = max(-side * coverDrag, 0)
+        return ArtworkView(artwork: item?.song.artwork, size: 380, cornerRadius: radius, fillsFrame: true)
+            .offset(x: side * (coverWidth + Self.coverGap))
+            .opacity(item == nil ? 0 : min(pulled / 40, 1))
+    }
+
+    /// Swipe the cover left for the next song, right for the previous one. The covers follow the
+    /// finger like pages: the next song's cover is already beside this one, slides in as this one
+    /// leaves, and ends exactly where the new current cover is drawn, so nothing jumps.
+    ///
+    /// The drag is measured in the screen's own space: the cover moves with the finger, and in its
+    /// own (moving) space the translation fed back into itself, which was the shaking.
     private var coverSwipe: some Gesture {
-        DragGesture(minimumDistance: 20)
+        DragGesture(minimumDistance: 20, coordinateSpace: .global)
             .onChanged { value in
-                guard isWide || panel == .artwork else { return }
-                guard abs(value.translation.width) > abs(value.translation.height) else { return }
-                coverDrag = value.translation.width
+                guard isWide || panel == .artwork, !isSettlingSwipe else { return }
+                let x = value.translation.width
+                // Starts only sideways; once going it follows the finger wherever it drifts.
+                if coverDrag == 0, abs(x) <= abs(value.translation.height) { return }
+                // Past the first or last song of a queue there is no cover to bring in: resist.
+                let hasNeighbour = isWide || (x < 0 ? nextItem != nil : previousItem != nil)
+                coverDrag = hasNeighbour ? x : x * 0.3
             }
             .onEnded { value in
-                guard isWide || panel == .artwork else { return }
+                guard isWide || panel == .artwork, !isSettlingSwipe else { return }
                 let width = value.translation.width
                 let predicted = value.predictedEndTranslation.width
-                let commits = abs(width) > 90 || abs(predicted) > 220
-                guard commits, abs(width) > abs(value.translation.height) else {
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { coverDrag = 0 }
+                let commits = coverDrag != 0 && (abs(width) > 90 || abs(predicted) > 220)
+                guard commits else {
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) { coverDrag = 0 }
                     return
                 }
-                let forward = width < 0
-                let offscreen: CGFloat = forward ? -size.width : size.width
-                withAnimation(.easeIn(duration: 0.18)) { coverDrag = offscreen }
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(180))
-                    if forward { player.next() } else { player.previous() }
-                    var instant = Transaction(); instant.disablesAnimations = true
-                    withTransaction(instant) { coverDrag = -offscreen }
-                    withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) { coverDrag = 0 }
+                commitSwipe(forward: (abs(width) > 20 ? width : predicted) < 0)
+            }
+    }
+
+    private func commitSwipe(forward: Bool) {
+        let neighbour = forward ? nextItem : previousItem
+        isSettlingSwipe = true
+        let instant: Transaction = {
+            var transaction = Transaction()
+            transaction.disablesAnimations = true
+            return transaction
+        }()
+        if !isWide, let neighbour, coverWidth > 0 {
+            // The neighbour is one cover and a gap away: land it exactly in the middle, then make
+            // it the current song in the same frame, with the drag back at zero.
+            let travel = coverWidth + Self.coverGap
+            withAnimation(.smooth(duration: 0.3)) { coverDrag = forward ? -travel : travel } completion: {
+                withTransaction(instant) {
+                    if forward { player.next() } else { player.jump(to: neighbour.id) }
+                    coverDrag = 0
+                }
+                isSettlingSwipe = false
+            }
+        } else {
+            // No cover beside it (the queue's end, the wide player): off the edge, and the new
+            // song's cover comes in from the other side.
+            let offscreen: CGFloat = forward ? -size.width : size.width
+            withAnimation(.easeIn(duration: 0.2)) { coverDrag = offscreen } completion: {
+                if forward { player.next() } else { player.previous() }
+                withTransaction(instant) { coverDrag = -offscreen }
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.85)) { coverDrag = 0 } completion: {
+                    isSettlingSwipe = false
                 }
             }
+        }
     }
 
     private var titleRow: some View {

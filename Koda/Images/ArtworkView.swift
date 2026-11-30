@@ -20,6 +20,15 @@ struct ArtworkView: View {
     private var pixels: Int { Int((size * scale).rounded(.up)) }
     private var url: URL? { artwork?.url(pixels: max(pixels, 120)) }
 
+    /// What is drawn: the image for the current url straight from the memory cache when it is
+    /// there, else the last one loaded. Reading the cache here, rather than only in the load task,
+    /// means a cover that changes (a skip, a swipe) shows the new picture in the same frame
+    /// instead of the old one for a frame first.
+    private var shown: PlatformImage? {
+        if let url, let hit = ImagePipeline.shared.cached(url, pixels: pixels) { return hit }
+        return image
+    }
+
     var body: some View {
         // The frame is laid out by a plain shape; the image is an overlay cropped to it. A
         // scaled-to-fill image laid out directly reports its own, wider size, which pushed a
@@ -27,14 +36,14 @@ struct ArtworkView: View {
         Rectangle()
             .fill(.quaternary)
             .overlay {
-                if image == nil {
+                if shown == nil {
                     Image(systemName: circle ? "music.mic" : "music.note")
                         .font(.scaledSystem(size: size * 0.3, weight: .medium))
                         .foregroundStyle(.tertiary)
                 }
             }
             .overlay {
-                if let image {
+                if let image = shown {
                     Image(platformImage: image)
                         .resizable()
                         .scaledToFill()
