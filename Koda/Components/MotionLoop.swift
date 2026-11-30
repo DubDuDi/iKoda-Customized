@@ -1,22 +1,11 @@
+import AVFoundation
 import KodaCore
 import SwiftUI
 
 extension AppModel {
-    /// Apple Music's artist for a YouTube one (moving portrait, biography, colours, newest
-    /// release), remembered by `MotionArtwork`. Their own song and album titles tell their Apple
-    /// artist from others with the same name: `titles` when the caller has some (a search's top
-    /// songs), else their YouTube page, `page` or fetched, only when Apple has to be asked.
+    /// Stubbed: this repo's `MotionArtwork` has no `artist` lookup, so there is no Apple artist data.
     func appleArtist(_ artist: ArtistSummary, page: ArtistPage? = nil, titles: [String] = []) async -> AppleArtist? {
-        let id = artist.id
-        guard id.hasPrefix("UC"), !artist.name.isEmpty else { return nil }
-        let music = music
-        return await motionArtwork.artist(id, name: artist.name, allowsCellular: true) {
-            if titles.count >= 2 { return titles }
-            let known: ArtistPage?
-            if let page { known = page } else { known = try? await music.artist(id) }
-            guard let known else { return titles }
-            return known.topSongs.map(\.title) + known.albums.map(\.title) + known.singles.map(\.title)
-        }
+        nil
     }
 }
 
@@ -46,7 +35,7 @@ struct MotionLoop: View {
     var body: some View {
         ZStack {
             if let file {
-                LoopingVideo(file: file, isPlaying: isPlaying && scenePhase == .active) { isReady = true }
+                MotionLoopVideo(file: file, isPlaying: isPlaying && scenePhase == .active) { isReady = true }
                     .id(file)
                     .opacity(isReady ? 1 : 0)
             }
@@ -109,3 +98,80 @@ extension AppleArtist {
         bornOrFormed.map { (isGroup ? "Formed " : "Born ") + $0 }
     }
 }
+
+// MARK: - Looping video (file-local, since `LoopingVideo` is private elsewhere)
+
+private final class MotionLoopCoordinator {
+    var looper: AVPlayerLooper?
+    var player: AVQueuePlayer?
+    var observation: NSKeyValueObservation?
+}
+
+#if canImport(UIKit)
+import UIKit
+
+private final class MotionLoopLayerView: UIView {
+    override class var layerClass: AnyClass { AVPlayerLayer.self }
+    var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }
+}
+
+private struct MotionLoopVideo: UIViewRepresentable {
+    let file: URL
+    var isPlaying: Bool
+    var onReady: () -> Void
+
+    func makeCoordinator() -> MotionLoopCoordinator { MotionLoopCoordinator() }
+
+    func makeUIView(context: Context) -> MotionLoopLayerView {
+        let view = MotionLoopLayerView()
+        let player = AVQueuePlayer()
+        player.isMuted = true
+        context.coordinator.player = player
+        context.coordinator.looper = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: file))
+        view.playerLayer.player = player
+        view.playerLayer.videoGravity = .resizeAspectFill
+        let ready = onReady
+        context.coordinator.observation = view.playerLayer.observe(\.isReadyForDisplay, options: [.initial, .new]) { layer, _ in
+            if layer.isReadyForDisplay { DispatchQueue.main.async { ready() } }
+        }
+        return view
+    }
+
+    func updateUIView(_ view: MotionLoopLayerView, context: Context) {
+        if isPlaying { context.coordinator.player?.play() } else { context.coordinator.player?.pause() }
+    }
+}
+#else
+import AppKit
+
+private struct MotionLoopVideo: NSViewRepresentable {
+    let file: URL
+    var isPlaying: Bool
+    var onReady: () -> Void
+
+    func makeCoordinator() -> MotionLoopCoordinator { MotionLoopCoordinator() }
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView()
+        view.wantsLayer = true
+        let layer = AVPlayerLayer()
+        let player = AVQueuePlayer()
+        player.isMuted = true
+        context.coordinator.player = player
+        context.coordinator.looper = AVPlayerLooper(player: player, templateItem: AVPlayerItem(url: file))
+        layer.player = player
+        layer.videoGravity = .resizeAspectFill
+        layer.autoresizingMask = [.layerWidthSizable, .layerHeightSizable]
+        view.layer = layer
+        let ready = onReady
+        context.coordinator.observation = layer.observe(\.isReadyForDisplay, options: [.initial, .new]) { layer, _ in
+            if layer.isReadyForDisplay { DispatchQueue.main.async { ready() } }
+        }
+        return view
+    }
+
+    func updateNSView(_ view: NSView, context: Context) {
+        if isPlaying { context.coordinator.player?.play() } else { context.coordinator.player?.pause() }
+    }
+}
+#endif
