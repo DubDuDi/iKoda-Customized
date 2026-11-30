@@ -54,10 +54,12 @@ struct PlaylistView: View {
 
     @ViewBuilder
     private var macActions: some View {
-        LibraryToggleButton(isSaved: library.isSaved(playlist: summary.id)) {
+        let saved = library.isSaved(playlist: summary.id)
+        Button(saved ? "Remove from Library" : "Add to Library", systemImage: saved ? "checkmark" : "plus") {
             library.toggleSave(state.value?.playlist ?? summary)
         }
         .buttonStyle(MacIconButtonStyle())
+        .help(saved ? "Remove from Library" : "Add to Library")
         if !songs.isEmpty {
             DownloadButton(songs: songs, allSongs: allSongs)
                 .buttonStyle(MacIconButtonStyle())
@@ -113,9 +115,11 @@ struct PlaylistView: View {
         #if os(iOS)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                LibraryToggleButton(isSaved: library.isSaved(playlist: summary.id)) {
+                let saved = library.isSaved(playlist: summary.id)
+                Button(saved ? "Remove from Library" : "Add to Library", systemImage: saved ? "checkmark" : "plus") {
                     library.toggleSave(state.value?.playlist ?? summary)
                 }
+                .sensoryFeedback(.success, trigger: saved)
             }
             if !songs.isEmpty {
                 ToolbarItem(placement: .topBarTrailing) {

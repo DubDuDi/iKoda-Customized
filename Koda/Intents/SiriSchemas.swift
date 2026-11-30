@@ -337,7 +337,7 @@ enum SchemaIntentError: Error, CustomLocalizedStringResourceConvertible {
 
     var localizedStringResource: LocalizedStringResource {
         switch self {
-        case .nothingFound: "Koda couldn't find that on YouTube Music."
+        case .nothingFound: "YouTube Music couldn't find that on YouTube Music."
         case .songsOnly: "That works with songs only."
         }
     }

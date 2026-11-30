@@ -12,10 +12,6 @@ final class AppModel {
     let lyrics = LyricsClient()
     /// Animated album covers; the loops live in Caches, which the system may clear.
     let motionArtwork: MotionArtwork
-    /// Albums whose animated covers are known, by YouTube album id, read once at launch and added
-    /// to as pages find them: an album page lays itself out around the tall loop from its first
-    /// frame when it's known, rather than shifting when it arrives.
-    @ObservationIgnored var albumMotion: [String: MotionArtwork.Covers] = [:]
     let sleepTimer: SleepTimer
     /// Everyone who uses Koda on this device; the library is the active profile's.
     let roster: ProfileRoster
@@ -110,8 +106,6 @@ final class AppModel {
     struct PlaylistTarget: Identifiable {
         let id = UUID()
         let songs: [Song]
-        /// The Mac's New Playlist… asks only for a name; everything else opens the playlist checklist.
-        var onlyNew = false
     }
 
     init() {
@@ -201,10 +195,6 @@ final class AppModel {
             return await LockScreenAnimatedArt.artwork(for: song, app: self)
         }
         connectAccounts()
-        Task { [weak self, motionArtwork] in
-            let known = await motionArtwork.knownAlbumCovers()
-            self?.albumMotion.merge(known) { found, _ in found }
-        }
         widgetBridge = WidgetBridge(player: player, library: library)
         updates.beforeRelaunch = { [weak self] in self?.saveState() }
         updates.start()
@@ -329,7 +319,7 @@ final class AppModel {
     }
 
     /// Play an album or playlist from its card, without opening its page.
-    func playCollection(_ collection: Collection, shuffled: Bool = false) {
+    func playCollection(_ collection: Collection) {
         Task {
             do {
                 let songs = switch collection {
@@ -337,23 +327,16 @@ final class AppModel {
                 case .playlist(let playlist): try await music.playlist(playlist.id).songs
                 }
                 guard !songs.isEmpty else { return }
-                player.play(songs, startAt: shuffled ? Int.random(in: 0..<songs.count) : 0, shuffled: shuffled)
+                player.play(songs)
             } catch {
                 linkError = error.friendlyMessage
             }
         }
     }
 
-    /// The playlist checklist for the songs: tick or untick each playlist, Koda's and the account's.
     func addToPlaylist(_ songs: [Song]) {
         guard !songs.isEmpty else { return }
         playlistTarget = PlaylistTarget(songs: songs)
-    }
-
-    /// A new playlist from the songs (on the Mac, the small sheet that asks for its name).
-    func newPlaylist(with songs: [Song]) {
-        guard !songs.isEmpty else { return }
-        playlistTarget = PlaylistTarget(songs: songs, onlyNew: true)
     }
 
     /// Open a YouTube, YouTube Music or koda:// link: a song plays with its radio, anything else opens its page.

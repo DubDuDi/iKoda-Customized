@@ -14,11 +14,11 @@ extension UpdateCenter {
     var installBlocker: String? {
         let app = Bundle.main.bundleURL
         if app.path.contains("/AppTranslocation/") || app.path.hasPrefix("/Volumes/") {
-            return "Koda is running from the disk image or a temporary place. Move Koda to your Applications folder, open it from there, then update."
+            return "YouTube Music is running from the disk image or a temporary place. Move YouTube Music to your Applications folder, open it from there, then update."
         }
         let folder = app.deletingLastPathComponent().path
         guard FileManager.default.isWritableFile(atPath: folder), FileManager.default.isWritableFile(atPath: app.path) else {
-            return "Koda can't replace itself in \(folder). Download the new version from GitHub and drag it to Applications."
+            return "YouTube Music can't replace itself in \(folder). Download the new version from GitHub and drag it to Applications."
         }
         return nil
     }
@@ -93,19 +93,19 @@ extension UpdateCenter {
         let contents = (try? FileManager.default.contentsOfDirectory(at: mount, includingPropertiesForKeys: nil)) ?? []
         guard let app = contents.first(where: { $0.pathExtension == "app" }),
               let info = NSDictionary(contentsOf: app.appending(path: "Contents/Info.plist")) else {
-            throw UpdateError(message: "The download doesn't hold Koda. Try again later.")
+            throw UpdateError(message: "The download doesn't hold YouTube Music. Try again later.")
         }
         guard info["CFBundleIdentifier"] as? String == bundleID,
               let short = info["CFBundleShortVersionString"] as? String, AppVersion(short) == version else {
-            throw UpdateError(message: "The download isn't the Koda \(version) it should be, so it wasn't installed.")
+            throw UpdateError(message: "The download isn't the YouTube Music \(version) it should be, so it wasn't installed.")
         }
         guard run("/usr/bin/codesign", ["--verify", "--deep", "--strict", app.path]) else {
-            throw UpdateError(message: "The new Koda's signature doesn't check out, so it wasn't installed.")
+            throw UpdateError(message: "The new YouTube Music's signature doesn't check out, so it wasn't installed.")
         }
         let staged = destination.deletingLastPathComponent().appending(path: ".Koda-update-\(UUID().uuidString).app")
         guard run("/usr/bin/ditto", [app.path, staged.path]) else {
             try? FileManager.default.removeItem(at: staged)
-            throw UpdateError(message: "The new Koda couldn't be copied next to this one.")
+            throw UpdateError(message: "The new YouTube Music couldn't be copied next to this one.")
         }
         return staged
     }
@@ -265,7 +265,7 @@ struct SoftwareUpdateView: View {
                 }
             }
         case .upToDate:
-            message("You're up to date!", "Koda \(updates.current) is the newest version available.")
+            message("You're up to date!", "YouTube Music \(updates.current) is the newest version available.")
         case .failed(let reason):
             VStack(alignment: .leading, spacing: 6) {
                 Text("Update Failed").font(.scaled(.headline))
@@ -308,7 +308,7 @@ struct SoftwareUpdateView: View {
             offer(release) {
                 VStack(alignment: .leading, spacing: 6) {
                     ProgressView().progressViewStyle(.linear)
-                    Text("Installing… Koda will reopen in a moment.")
+                    Text("Installing… YouTube Music will reopen in a moment.")
                         .font(.scaled(.caption))
                         .foregroundStyle(.secondary)
                 }
@@ -319,7 +319,7 @@ struct SoftwareUpdateView: View {
     /// A release on offer: its name, what you have, its notes, and the row of choices under them.
     private func offer(_ release: AppRelease, @ViewBuilder actions: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("A new version of Koda is available!").font(.scaled(.headline))
+            Text("A new version of YouTube Music is available!").font(.scaled(.headline))
             Text("\(release.title) is now available. You have \(updates.current). Would you like to install it now?")
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

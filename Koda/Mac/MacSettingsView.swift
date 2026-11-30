@@ -20,7 +20,7 @@ enum MacSettingsPane: String, CaseIterable, Identifiable {
         case .privacy: "Privacy"
         case .storage: "Storage"
         case .backup: "Backup"
-        case .about: "About Koda"
+        case .about: "About YouTube Music"
         }
     }
 
@@ -342,7 +342,7 @@ private struct MacProfilePane: View {
             .padding(12)
             MacSettingsRow(title: "Picture") {
                 Picker("Picture", selection: Binding(get: { profile.picture }, set: { picture in app.roster.update(id) { $0.picture = picture } })) {
-                    Text("Koda Face").tag(KodaProfile.Picture.drawn)
+                    Text("YouTube Music Face").tag(KodaProfile.Picture.drawn)
                     Text("Photo").tag(KodaProfile.Picture.photo)
                     if profile.accountPhoto != nil { Text("Google").tag(KodaProfile.Picture.account) }
                 }
@@ -455,11 +455,9 @@ private struct MacProfileRow: View {
 private struct MacPlaybackPane: View {
     @Environment(AppModel.self) private var app
     @Environment(Player.self) private var player
-    @Environment(Downloads.self) private var downloads
 
     var body: some View {
         @Bindable var player = player
-        @Bindable var downloads = downloads
         @Bindable var settings = app.settings
         MacSettingsGroup {
             MacSettingsToggle(title: "Autoplay", detail: "When the queue ends, keep going with songs like the last one.",
@@ -490,7 +488,7 @@ private struct MacPlaybackPane: View {
             }
             .disabled(player.transitions != .crossfade)
         }
-        MacSettingsGroup(title: "Sound", footer: "Data Saver uses about a third of the data, and Low Data Mode always streams with it. Songs kept as you play them are always high quality.") {
+        MacSettingsGroup(title: "Sound", footer: "Data Saver streams use about a third of the data, and Low Data Mode always uses it. Downloads and songs kept as you play them are always high quality.") {
             MacSettingsRow(title: "Equalizer", detail: "Shapes every song you play. Boosted songs play a little quieter, so loud ones never distort.") {
                 Picker("Equalizer", selection: $player.equalizer) {
                     ForEach(EqualizerPreset.allCases) { preset in
@@ -506,9 +504,6 @@ private struct MacPlaybackPane: View {
             }
             MacSettingsRow(title: "Streaming on a personal hotspot", detail: "Or any network macOS marks as metered.") {
                 qualityPicker("Streaming on a personal hotspot", selection: $player.meteredQuality)
-            }
-            MacSettingsRow(title: "Downloads", detail: "Data Saver downloads are a third of the size and arrive faster.") {
-                qualityPicker("Downloads", selection: $downloads.quality)
             }
         }
         MacSettingsGroup(title: "Videos", footer: settings.videoModeEnabled
@@ -553,8 +548,8 @@ private struct MacPlaybackPane: View {
                 .fixedSize()
             }
         }
-        MacSettingsGroup(title: "Volume", footer: "A Mac app can't set the system volume, so this is Koda's own level, under the system's. ⌘↑ and ⌘↓ change it too.") {
-            MacSettingsRow(title: "Koda's volume") {
+        MacSettingsGroup(title: "Volume", footer: "A Mac app can't set the system volume, so this is YouTube Music's own level, under the system's. ⌘↑ and ⌘↓ change it too.") {
+            MacSettingsRow(title: "YouTube Music's volume") {
                 HStack(spacing: 8) {
                     Image(systemName: "speaker.fill").foregroundStyle(.secondary)
                     Slider(value: Binding(get: { Double(player.volume) }, set: { player.volume = Float($0) }), in: 0...1)
@@ -582,7 +577,7 @@ private struct MacLyricsPane: View {
         @Bindable var settings = app.settings
         let order = settings.lyricsSourceOrder
         MacSettingsGroup(title: "Sources",
-                         footer: "Koda asks every source at once. Word-by-word lyrics win; among equals, the higher source wins. At least one stays on.") {
+                         footer: "YouTube Music asks every source at once. Word-by-word lyrics win; among equals, the higher source wins. At least one stays on.") {
             ForEach(Array(order.enumerated()), id: \.element) { index, source in
                 MacSettingsRow(title: source.title, detail: source.detail) {
                     HStack(spacing: 4) {
@@ -620,7 +615,7 @@ private struct MacLyricsPane: View {
             MacSettingsToggle(title: "Backing vocals", detail: "Shown smaller, under their line.", isOn: $settings.showsBackingVocals)
             MacSettingsToggle(title: "Duet sides", detail: "The second singer's lines sit on the right.", isOn: $settings.duetSides)
         }
-        MacSettingsGroup(footer: "Lyrics found earlier are kept until Koda quits. This forgets them, so the next song asks the sources again.") {
+        MacSettingsGroup(footer: "Lyrics found earlier are kept until YouTube Music quits. This forgets them, so the next song asks the sources again.") {
             MacSettingsRow(title: "Look up lyrics again") {
                 Button("Forget Found Lyrics") { Task { await app.lyrics.clearCache() } }
             }
@@ -653,7 +648,7 @@ private struct MacAppearancePane: View {
             }
             #if os(macOS)
             MacSettingsRow(title: "Interface size",
-                           detail: "How large Koda's text is. View → Zoom In and Zoom Out (⌘+ and ⌘−) change it too. The sidebar follows the Sidebar icon size in System Settings → Appearance.") {
+                           detail: "How large YouTube Music's text is. View → Zoom In and Zoom Out (⌘+ and ⌘−) change it too. The sidebar follows the Sidebar icon size in System Settings → Appearance.") {
                 InterfaceSizeSlider()
             }
             #endif
@@ -747,7 +742,7 @@ private struct MacDiscordPane: View {
     private var detail: String? {
         guard app.settings.savesListeningHistory else { return "Nothing is shared while listening history is off." }
         return switch app.discord?.status ?? .off {
-        case .unavailable: "Koda keeps looking, and shows the song once Discord opens."
+        case .unavailable: "YouTube Music keeps looking, and shows the song once Discord opens."
         case .refused: "Discord didn't accept this song's details."
         default: nil
         }
@@ -889,8 +884,8 @@ private struct MacBackupPane: View {
                 Button("Restore…") { importing = true }
             }
         }
-        MacSettingsGroup(title: "Koda for Android", footer: AndroidImportSummary.explanation) {
-            MacSettingsRow(title: "Import from Koda for Android", detail: "Choose the backup file you made in Koda on your phone.") {
+        MacSettingsGroup(title: "YouTube Music for Android", footer: AndroidImportSummary.explanation) {
+            MacSettingsRow(title: "Import from YouTube Music for Android", detail: "Choose the backup file you made in YouTube Music on your phone.") {
                 Button("Import…") { importingAndroid = true }
                     // Its own importer, on its own button: two on one view and only one opens.
                     .androidBackupImporter(isPresented: $importingAndroid, outcome: $outcome)
@@ -898,14 +893,14 @@ private struct MacBackupPane: View {
         }
         .fileExporter(isPresented: Binding(get: { exportDocument != nil }, set: { if !$0 { exportDocument = nil } }),
                       document: exportDocument, contentType: .json,
-                      defaultFilename: "Koda Library \(Date().formatted(.iso8601.year().month().day()))") { result in
+                      defaultFilename: "YouTube Music Library \(Date().formatted(.iso8601.year().month().day()))") { result in
             if case .success = result { outcome = "Your library is backed up." }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
             guard case .success(let url) = result else { return }
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            if let data = try? Data(contentsOf: url) { pendingRestore = data } else { outcome = "Koda couldn't read that file." }
+            if let data = try? Data(contentsOf: url) { pendingRestore = data } else { outcome = "YouTube Music couldn't read that file." }
         }
         .confirmationDialog("Replace your library with this backup?",
                             isPresented: Binding(get: { pendingRestore != nil }, set: { if !$0 { pendingRestore = nil } }),
@@ -933,7 +928,7 @@ private struct MacAboutPane: View {
 
     var body: some View {
         @Bindable var updates = app.updates
-        MacSettingsGroup(title: "Updates", footer: "Koda looks for a new release on GitHub once a day and asks before installing it.") {
+        MacSettingsGroup(title: "Updates", footer: "YouTube Music looks for a new release on GitHub once a day and asks before installing it.") {
             MacSettingsToggle(title: "Check for updates automatically", isOn: $updates.checksAutomatically)
             #if os(macOS)
             MacSettingsRow(title: "Check now", detail: lastChecked) {
@@ -941,15 +936,15 @@ private struct MacAboutPane: View {
             }
             #endif
         }
-        MacSettingsGroup(footer: "Koda is an unofficial client and isn't affiliated with YouTube or Google. Lyrics come from YouLyPlus, BetterLyrics and LRCLIB. App icon by sameerasw (github.com/sameerasw).") {
+        MacSettingsGroup(footer: "YouTube Music is an unofficial client and isn't affiliated with YouTube or Google. Lyrics come from YouLyPlus, BetterLyrics and LRCLIB. App icon by sameerasw (github.com/sameerasw).") {
             MacSettingsRow(title: "Version") {
                 Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")
                     .foregroundStyle(.secondary)
             }
-            MacSettingsRow(title: "Koda on GitHub") {
+            MacSettingsRow(title: "YouTube Music on GitHub") {
                 Link("Open", destination: URL(string: "https://github.com/Ivorisnoob/iKoda")!)
             }
-            MacSettingsRow(title: "Koda for Android") {
+            MacSettingsRow(title: "YouTube Music for Android") {
                 Link("Open", destination: URL(string: "https://github.com/Ivorisnoob/Koda")!)
             }
         }

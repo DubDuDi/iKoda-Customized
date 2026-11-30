@@ -36,11 +36,11 @@ final class VoiceSearch {
             SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
         }
         guard speech == .authorized else {
-            phase = .blocked("Koda needs Speech Recognition to search by voice. You can allow it in Settings.")
+            phase = .blocked("YouTube Music needs Speech Recognition to search by voice. You can allow it in Settings.")
             return
         }
         guard await AVAudioApplication.requestRecordPermission() else {
-            phase = .blocked("Koda needs the microphone to search by voice. You can allow it in Settings.")
+            phase = .blocked("YouTube Music needs the microphone to search by voice. You can allow it in Settings.")
             return
         }
         guard let recognizer = SFSpeechRecognizer(locale: .current) ?? SFSpeechRecognizer(locale: Locale(identifier: "en-US")),
@@ -75,7 +75,7 @@ final class VoiceSearch {
             })
             phase = .listening
         } catch {
-            phase = .failed("Koda couldn't start listening.")
+            phase = .failed("YouTube Music couldn't start listening.")
             stopAudio()
         }
     }
@@ -105,7 +105,7 @@ final class VoiceSearch {
             return
         }
         if failed {
-            phase = .failed("Koda didn't catch that. Try again.")
+            phase = .failed("YouTube Music didn't catch that. Try again.")
             cancel()
             return
         }

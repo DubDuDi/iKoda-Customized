@@ -94,7 +94,7 @@ final class UpdateCenter {
             }
         } catch {
             // A check made on its own fails quietly and is tried again next hour.
-            phase = asked ? .failed("Koda couldn't reach GitHub to check for updates. Check your connection and try again.") : .idle
+            phase = asked ? .failed("YouTube Music couldn't reach GitHub to check for updates. Check your connection and try again.") : .idle
         }
     }
 

@@ -23,7 +23,7 @@ struct UpdateNoticeView: View {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(release.title)
                                 .font(.scaled(.title2).weight(.bold))
-                            Text("You have Koda \(app.updates.current)")
+                            Text("You have YouTube Music \(app.updates.current)")
                                 .font(.scaled(.subheadline))
                                 .foregroundStyle(.secondary)
                         }

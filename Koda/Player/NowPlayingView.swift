@@ -13,6 +13,8 @@ struct NowPlayingView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.closeNowPlaying) private var closeNowPlaying
     @State private var panel: Panel = .artwork
+    /// How far the big cover is dragged sideways; a swipe flings it away and the next or previous song's cover slides in.
+    @State private var coverDrag: CGFloat = 0
     @Namespace private var artworkSpace
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Room for the cover and the lyrics or queue side by side: a Mac window, an iPad in landscape.
@@ -243,8 +245,42 @@ struct NowPlayingView: View {
             // The full-screen loop takes the square cover's place.
             .opacity(showsMotionArt && (isWide || panel == .artwork) ? 0 : 1)
             .animation(.smooth(duration: 0.6), value: showsMotionArt)
+            .offset(x: big ? coverDrag : 0)
+            .rotationEffect(.degrees(big ? Double(coverDrag / 40) : 0))
             .onTapGesture { if !big { setPanel(.artwork) } }
+            .gesture(coverSwipe)
             .accessibilityHidden(true)
+    }
+
+    /// Swipe the cover left for the next song, right for the previous one. The cover follows the
+    /// finger, flies off on release, and the new song's cover slides in from the other side.
+    private var coverSwipe: some Gesture {
+        DragGesture(minimumDistance: 20)
+            .onChanged { value in
+                guard isWide || panel == .artwork else { return }
+                guard abs(value.translation.width) > abs(value.translation.height) else { return }
+                coverDrag = value.translation.width
+            }
+            .onEnded { value in
+                guard isWide || panel == .artwork else { return }
+                let width = value.translation.width
+                let predicted = value.predictedEndTranslation.width
+                let commits = abs(width) > 90 || abs(predicted) > 220
+                guard commits, abs(width) > abs(value.translation.height) else {
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) { coverDrag = 0 }
+                    return
+                }
+                let forward = width < 0
+                let offscreen: CGFloat = forward ? -size.width : size.width
+                withAnimation(.easeIn(duration: 0.18)) { coverDrag = offscreen }
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(180))
+                    if forward { player.next() } else { player.previous() }
+                    var instant = Transaction(); instant.disablesAnimations = true
+                    withTransaction(instant) { coverDrag = -offscreen }
+                    withAnimation(.spring(response: 0.45, dampingFraction: 0.82)) { coverDrag = 0 }
+                }
+            }
     }
 
     private var titleRow: some View {

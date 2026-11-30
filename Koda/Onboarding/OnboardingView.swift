@@ -84,7 +84,7 @@ private struct WelcomePage: View {
                         .interpolation(.high)
                         .frame(width: 104, height: 104)
                         .accessibilityHidden(true)
-                    Text("Welcome to Koda")
+                    Text("Welcome to YouTube Music")
                         .font(.scaled(.largeTitle).bold())
                         .multilineTextAlignment(.center)
                 }
@@ -163,7 +163,7 @@ private struct OnboardingAccountPage: View {
                     .multilineTextAlignment(.center)
                 Text(profile.isSignedIn
                      ? "Your likes, playlists and saved albums are coming in now, and stay in step from here on."
-                     : "Sign in to bring your likes, playlists and Home to Koda. Google's own page handles the sign-in; Koda never sees your password.")
+                     : "Sign in to bring your likes, playlists and Home to YouTube Music. Google's own page handles the sign-in; YouTube Music never sees your password.")
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
 

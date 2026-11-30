@@ -130,7 +130,7 @@ struct SettingsView: View {
                 } header: {
                     Text("Look and Feel")
                 } footer: {
-                    Text("The colours of the playing song's cover drift behind Now Playing. Turned off, they hold still. They always hold still with Reduce Motion on.\n\nAnimated Art plays album covers that move, in Now Playing and on the Lock Screen. Koda finds them by looking up the playing song's title and artist in Apple Music's catalogue. Covers already downloaded play on any network.")
+                    Text("The colours of the playing song's cover drift behind Now Playing. Turned off, they hold still. They always hold still with Reduce Motion on.\n\nAnimated Art plays album covers that move, in Now Playing and on the Lock Screen. YouTube Music finds them by looking up the playing song's title and artist in Apple Music's catalogue. Covers already downloaded play on any network.")
                 }
 
                 Section {
@@ -209,15 +209,15 @@ struct SettingsView: View {
                     LabeledContent("Version", value: Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")
                     UpdateCheckRow()
                     Link(destination: URL(string: "https://github.com/Ivorisnoob/iKoda")!) {
-                        Label("Koda on GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
+                        Label("YouTube Music on GitHub", systemImage: "chevron.left.forwardslash.chevron.right")
                     }
                     Link(destination: URL(string: "https://github.com/Ivorisnoob/Koda")!) {
-                        Label("Koda for Android", systemImage: "iphone.gen3")
+                        Label("YouTube Music for Android", systemImage: "iphone.gen3")
                     }
                 } header: {
                     Text("About")
                 } footer: {
-                    Text("Koda is an unofficial client and is not affiliated with YouTube or Google. Lyrics come from YouLyPlus, BetterLyrics and LRCLIB. App icon by sameerasw (github.com/sameerasw).")
+                    Text("YouTube Music is an unofficial client and is not affiliated with YouTube or Google. Lyrics come from YouLyPlus, BetterLyrics and LRCLIB. App icon by sameerasw (github.com/sameerasw).")
                 }
             }
             .navigationTitle("Settings")
@@ -288,7 +288,7 @@ struct LyricsSettingsView: View {
             } header: {
                 Text("Sources")
             } footer: {
-                Text("Koda asks every source at once. Word-by-word lyrics win; among equals, the higher source wins. Drag to reorder. At least one source stays on.")
+                Text("YouTube Music asks every source at once. Word-by-word lyrics win; among equals, the higher source wins. Drag to reorder. At least one source stays on.")
             }
 
             Section {
@@ -309,7 +309,7 @@ struct LyricsSettingsView: View {
                     Task { await app.lyrics.clearCache() }
                 }
             } footer: {
-                Text("Lyrics found earlier are kept until Koda closes. This forgets them, so the next song you open asks the sources again.")
+                Text("Lyrics found earlier are kept until YouTube Music closes. This forgets them, so the next song you open asks the sources again.")
             }
         }
         #if os(iOS)
@@ -468,7 +468,7 @@ struct StorageSettingsView: View {
                 }
                 .disabled((artworkBytes ?? 0) == 0)
             } footer: {
-                Text("Covers are kept so pages open quickly and work with a weak connection. Cleared, they download again as you browse. Koda never keeps more than 300 MB.")
+                Text("Covers are kept so pages open quickly and work with a weak connection. Cleared, they download again as you browse. YouTube Music never keeps more than 300 MB.")
             }
         }
         .navigationTitle("Storage")
@@ -497,7 +497,7 @@ struct StorageSettingsView: View {
 /// A library backup as a file for the share sheet and Files.
 extension AndroidImportSummary {
     /// What importing takes, said beside the button.
-    static let explanation = "Adds liked songs, listening history and stats, searches, the playlists you made and the albums and playlists you saved from a Koda for Android backup file. Nothing here is replaced. Videos, subscriptions, settings and songs that were files on the phone stay behind."
+    static let explanation = "Adds liked songs, listening history and stats, searches, the playlists you made and the albums and playlists you saved from a YouTube Music for Android backup file. Nothing here is replaced. Videos, subscriptions, settings and songs that were files on the phone stay behind."
 
     /// What was added, as one sentence.
     var sentence: String {
@@ -538,7 +538,7 @@ private struct AndroidBackupImporter: ViewModifier {
             } catch let error as AndroidBackup.ReadError {
                 outcome = error.localizedDescription
             } catch {
-                outcome = "Koda couldn't read that file."
+                outcome = "YouTube Music couldn't read that file."
             }
         }
     }
@@ -595,7 +595,7 @@ struct BackupSettingsView: View {
                 Button {
                     importingAndroid = true
                 } label: {
-                    Label("Import from Koda for Android", systemImage: "square.and.arrow.down.on.square")
+                    Label("Import from YouTube Music for Android", systemImage: "square.and.arrow.down.on.square")
                 }
                 .androidBackupImporter(isPresented: $importingAndroid, outcome: $outcome)
             } footer: {
@@ -605,7 +605,7 @@ struct BackupSettingsView: View {
         .navigationTitle("Back Up and Restore")
         .fileExporter(isPresented: Binding(get: { exportDocument != nil }, set: { if !$0 { exportDocument = nil } }),
                       document: exportDocument, contentType: .json,
-                      defaultFilename: "Koda Library \(Date().formatted(.iso8601.year().month().day()))") { result in
+                      defaultFilename: "YouTube Music Library \(Date().formatted(.iso8601.year().month().day()))") { result in
             if case .success = result { outcome = "Your library is backed up." }
         }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json]) { result in
@@ -615,7 +615,7 @@ struct BackupSettingsView: View {
             if let data = try? Data(contentsOf: url) {
                 pendingRestore = data
             } else {
-                outcome = "Koda couldn't read that file."
+                outcome = "YouTube Music couldn't read that file."
             }
         }
         .confirmationDialog("Replace your library with this backup?", isPresented: Binding(get: { pendingRestore != nil }, set: { if !$0 { pendingRestore = nil } }),

@@ -191,9 +191,7 @@ extension AppModel {
     func loadHome(_ model: HomeModel) async {
         await accountWork?.value
         await model.load(music: music, library: library, signedIn: roster.profile(model.profile)?.isSignedIn == true,
-                         includesMix: settings.showsMixOnHome,
-                         // The Spotlight card is the iPhone's; the Mac's Home has none to fill.
-                         motion: Platform.isMac || settings.animatedArt == .off ? nil : motionArtwork)
+                         includesMix: settings.showsMixOnHome)
     }
 
     /// A sync now, for pull to refresh, finishing when it does.
@@ -331,26 +329,6 @@ extension AppModel {
         }) ?? false
         if sent, roster.activeID == id { watchLater[videoId] = saved }
         return sent
-    }
-
-    /// The account's own playlists, with whether each holds `songs` where YouTube says; nil
-    /// signed out or when it couldn't be asked.
-    func accountPlaylists(holding songs: [Song]) async -> [EditablePlaylist]? {
-        let ids = songs.map(\.id)
-        return await commentWrite { try await $0.editablePlaylists(for: ids) }
-    }
-
-    /// Add the songs to one of the account's playlists, or take them out; whether it went.
-    func setSongs(_ songs: [Song], inAccountPlaylist playlistId: String, _ isIn: Bool) async -> Bool {
-        let ids = songs.map(\.id)
-        return await commentWrite { music in
-            if isIn {
-                try await music.addToPlaylist(playlistId: playlistId, videoIds: ids)
-            } else {
-                for id in ids { try await music.removeFromPlaylist(playlistId: playlistId, videoId: id) }
-            }
-            return true
-        } ?? false
     }
 
     /// A comment write (post, reply, like, delete) as the active account, in its turn among the

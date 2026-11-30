@@ -118,7 +118,7 @@ struct ProfileEditorView: View {
 
             Section("Picture") {
                 Picker("Picture", selection: Binding(get: { profile.picture }, set: { choose($0, for: profile) })) {
-                    Text("Koda Face").tag(KodaProfile.Picture.drawn)
+                    Text("YouTube Music Face").tag(KodaProfile.Picture.drawn)
                     Text("Photo").tag(KodaProfile.Picture.photo)
                     if profile.accountPhoto != nil { Text("Google").tag(KodaProfile.Picture.account) }
                 }
@@ -223,7 +223,7 @@ private struct AccountSection: View {
             Text("Account")
         } footer: {
             Text(profile.isSignedIn
-                 ? "Home and your library follow your YouTube Music account. With YouTube history on, songs you play for 15 seconds appear in your history on YouTube Music and shape its recommendations; nothing is sent while Koda's listening history is off."
+                 ? "Home and your library follow your YouTube Music account. With YouTube history on, songs you play for 15 seconds appear in your history on YouTube Music and shape its recommendations; nothing is sent while YouTube Music's listening history is off."
                  : "Sign in to bring your YouTube Music likes, playlists and Home to this profile. Everything already here stays.")
         }
         .confirmationDialog("Sign out of YouTube Music?", isPresented: $confirmSignOut, titleVisibility: .visible) {
