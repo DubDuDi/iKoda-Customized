@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="docs/icon.png" width="120" alt="Koda icon"/>
+  <img src="docs/icon.png" width="120" alt="YouTube Music icon"/>
 </p>
 
-<h1 align="center">Koda for iPhone and Mac</h1>
+<h1 align="center">YouTube Music for iPhone and Mac</h1>
 
 <p align="center">
   <b>YouTube Music and YouTube, in one app written in SwiftUI with Liquid Glass.</b>
@@ -16,7 +16,7 @@
   <a href="https://t.me/ivorisnoob_chat"><img src="https://img.shields.io/badge/Telegram-Community-2CA5E0?style=for-the-badge&logo=telegram&logoColor=white" alt="Telegram community"/></a>
 </p>
 
-Koda plays music from YouTube Music and videos from YouTube, without ads. Use it with no account at all, or sign in to bring your likes, playlists, subscriptions and history with you. It is the Apple sibling of [Koda for Android](https://github.com/Ivorisnoob/Koda), built for iPhone and Mac rather than ported to them.
+YouTube Music plays music from YouTube Music and videos from YouTube, without ads. Use it with no account at all, or sign in to bring your likes, playlists, subscriptions and history with you. It is the Apple sibling of [Koda for Android](https://github.com/Ivorisnoob/Koda), built for iPhone and Mac rather than ported to them.
 
 ## Screenshots
 

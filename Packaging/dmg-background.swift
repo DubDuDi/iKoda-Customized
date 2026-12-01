@@ -67,7 +67,7 @@ struct LavenderStyle: View {
                 .fill(Color.lavenderDeep)
                 .frame(width: 330, height: 420)
                 .offset(x: 360, y: 40)
-            Text("Koda")
+            Text("YouTube Music")
                 .font(.system(size: 22, weight: .bold))
                 .tracking(-0.3)
                 .foregroundStyle(Color.indigo)

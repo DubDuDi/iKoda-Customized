@@ -10,17 +10,17 @@ struct MiniPlayer: View {
     /// when that view's own state changes (see `RootView.showsNowPlaying`).
     let open: () -> Void
     @Environment(Player.self) private var player
+    @Environment(AppModel.self) private var app
     @Environment(\.tabViewBottomAccessoryPlacement) private var placement
 
-    private var isInline: Bool { placement == .inline }
+    /// The system reports `.inline` for a moment at launch and while Now Playing closes, before it
+    /// settles on the real placement. Taken at its word, the bar drew the short layout first (no
+    /// byline, no skip) and filled in the rest a beat after the title. So the full layout is held
+    /// from launch and until the close has finished; the bar is only ever shrunk by scrolling,
+    /// which cannot happen under a full-screen player.
+    @State private var holdsFullLayout = true
 
-    /// Inline the bar is shorter, so both lines are a size smaller; the byline stays.
-    private var titleFont: Font {
-        isInline ? Font.scaled(.footnote).weight(.semibold) : Font.scaled(.subheadline).weight(.semibold)
-    }
-    private var artistFont: Font {
-        isInline ? Font.scaled(.caption2) : Font.scaled(.caption)
-    }
+    private var isInline: Bool { placement == .inline && !holdsFullLayout }
 
     /// How far the song has been dragged sideways; past `skipDistance` it skips.
     @State private var dragX: CGFloat = 0
@@ -33,13 +33,11 @@ struct MiniPlayer: View {
                 ArtworkView(artwork: player.current?.artwork, size: isInline ? 28 : 36, cornerRadius: isInline ? 8 : 10)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(player.current?.title ?? "Not Playing")
-                        .font(titleFont)
+                        .font(.scaled(.subheadline).weight(.semibold))
                         .lineLimit(1)
-                    // Always drawn: the system reports `.inline` for a moment while Now Playing
-                    // closes, and hiding the byline there made it pop in seconds later.
-                    if let artist = player.current?.artistLine {
+                    if !isInline, let artist = player.current?.artistLine {
                         Text(artist)
-                            .font(artistFont)
+                            .font(.scaled(.caption))
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
@@ -76,10 +74,24 @@ struct MiniPlayer: View {
             open()
         }
         .sensoryFeedback(.impact(weight: .light), trigger: skips)
+        .task { await releaseFullLayout(after: .milliseconds(900)) }
+        .onChange(of: app.isNowPlayingPresented) { _, presented in
+            if presented {
+                holdsFullLayout = true
+            } else {
+                Task { await releaseFullLayout(after: .milliseconds(1200)) }
+            }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityAction(named: "Open Now Playing") { open() }
         .accessibilityAction(named: "Previous Song") { player.previous() }
         .accessibilityAction(named: "Next Song") { player.next() }
+    }
+
+    private func releaseFullLayout(after delay: Duration) async {
+        try? await Task.sleep(for: delay)
+        guard !Task.isCancelled, !app.isNowPlayingPresented else { return }
+        holdsFullLayout = false
     }
 
     /// Swipe the song left for the next one, right for the one before, as Music's mini player does.

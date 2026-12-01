@@ -5,7 +5,7 @@ import KodaCore
 // Siri, Shortcuts, Spotlight and the Action button, on the iPhone and the Mac.
 //
 // These are the App Intents every Siri understands, through the App Shortcuts at the
-// bottom ("Play Starboy in Koda"). On iOS 27, `SiriSchemas.swift` adds the audio schemas
+// bottom ("Play Starboy in YouTube Music"). On iOS 27, `SiriSchemas.swift` adds the audio schemas
 // the new Siri matches without set phrases. Both run inside the app; an audio intent
 // starts it in the background when it isn't running.
 
